@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blood Moon: sign-in didn't finish</title>
+<style>
+  body { margin: 0; background: #120609; color: #f1e3e5; font: 16px/1.5 system-ui, sans-serif; display: flex; min-height: 100vh;
+         align-items: center; justify-content: center; }
+  main { max-width: 26rem; padding: 2rem 1.5rem; text-align: center; }
+  h1 { color: #e0485c; font-size: 1.4rem; margin: 0 0 .75rem; }
+  p { margin: .5rem 0; }
+  .why { color: #b9a3a7; font-size: .9rem; word-break: break-word; }
+  a.btn { display: block; margin: 1.5rem 0 .75rem; padding: .9rem 1rem; border-radius: .5rem; background: #8e1426; color: #fff;
+          text-decoration: none; font-weight: 600; }
+  a.alt { color: #d7a64c; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sign-in didn't finish</h1>
+  <p>Go back to Blood Moon and tap the sign-in button again.</p>
+  <p class="why" id="why"></p>
+  <a class="btn" id="open" href="bloodmoon://auth-callback">Open Blood Moon</a>
+  <a class="alt" id="openGh" href="bloodmoon-gh://auth-callback">Installed from GitHub? Open it here</a>
+</main>
+<script>
+  // Supabase sends a failed or late sign-in here (the project's Site URL) with ?error=... (PKCE) or #error=... (older flows).
+  // The buttons pass the error on to the game's own sign-in link, which already shows "Sign-in didn't finish (...)".
+  // Nothing is stored or sent anywhere else.
+  (function () {
+    var raw = (location.search || "").replace(/^\?/, "") || (location.hash || "").replace(/^#/, "");
+    var q = new URLSearchParams(raw);
+    var keep = new URLSearchParams();
+    ["error", "error_code", "error_description"].forEach(function (k) { if (q.get(k)) keep.set(k, q.get(k)); });
+    if (!keep.get("error")) keep.set("error", "not_finished");
+    var tail = "?" + keep.toString();
+    document.getElementById("open").href = "bloodmoon://auth-callback" + tail;
+    document.getElementById("openGh").href = "bloodmoon-gh://auth-callback" + tail;
+    var why = q.get("error_description") || q.get("error");
+    if (why) document.getElementById("why").textContent = "(" + why.replace(/\+/g, " ") + ")";
+  })();
+</script>
+</body>
+</html>
