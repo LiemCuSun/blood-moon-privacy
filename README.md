@@ -8,4 +8,4 @@ Static pages served with GitHub Pages:
 
 No scripts and nothing loaded from other sites.
 
-Contact: demonlord.v1.crypto@gmail.com
+Contact: bloodmoonsupport@gmail.com
